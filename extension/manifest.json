@@ -1,0 +1,22 @@
+{
+	"name": "Website Audit Tool",
+	"description": "Audit the current tab for performance, SEO, and accessibility (client-side only).",
+	"version": "0.3.4",
+	"manifest_version": 3,
+	"action": {
+		"default_title": "Run Website Audit",
+		"default_popup": "popup.html"
+	},
+	"permissions": [
+		"activeTab",
+		"tabs",
+		"storage",
+		"scripting"
+	],
+	"host_permissions": [
+		"<all_urls>"
+	],
+	"background": {
+		"service_worker": "background.js"
+	}
+}

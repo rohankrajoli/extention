@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Insta Audit</title>
+	<style>
+		:root { --bg:#fafafa; --card:#ffffff; --text:#222222; --muted:#6b7280; --border:#e5e7eb; --shadow:0 3px 10px rgba(0,0,0,0.06); --accent:#95d5b2; --accent-2:#b7e4c7; --bar-bg:#f0f2f4; --bar-border:#e6e9ec; --output-bg:#f9fafb; }
+		body.theme-dark { --bg:#0f1115; --card:#161a22; --text:#e5e7eb; --muted:#9ca3af; --border:#293041; --accent:#60a5fa; --accent-2:#a78bfa; --bar-bg:#1f2430; --bar-border:#2a3140; --output-bg:#12151b; }
+		body.theme-metal { --bg:#0f1216; --card:#1a212b; --text:#e5e7eb; --muted:#9ca3af; --border:#2b3442; --accent:#67e8f9; --accent-2:#10b981; --bar-bg:#16202c; --bar-border:#223043; --output-bg:#0f141b; }
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; min-width: 360px; margin: 0; padding: 14px; color: var(--text); background: var(--bg); }
+		.card { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 14px; overflow: hidden; }
+		.card::after { content:""; position:absolute; inset:0; border-radius:12px; padding:1px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite:xor; mask-composite:exclude; opacity:.45; animation:hueShift 6s linear infinite alternate, glow 2.6s ease-in-out infinite; pointer-events:none; }
+		h3 { margin:0 0 10px 0; font-weight:600; letter-spacing:.2px; display:flex; align-items:center; justify-content:space-between; }
+		.controls{ display:inline-flex; gap:8px; align-items:center; }
+		.status-dot{ width:8px; height:8px; border-radius:50%; background:var(--muted); display:inline-block; }
+		.analyzing .status-dot{ background:var(--accent); box-shadow:0 0 0 0 rgba(149,213,178,.6); animation:dotPulse 1.4s ease-out infinite; }
+		@keyframes dotPulse{0%{box-shadow:0 0 0 0 rgba(149,213,178,.6)}70%{box-shadow:0 0 0 8px rgba(149,213,178,0)}100%{box-shadow:0 0 0 0 rgba(149,213,178,0)}}
+		.row{ display:flex; gap:8px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+		.small{ font-size:12px; color:var(--muted); }
+		button{ position:relative; padding:8px 12px; cursor:pointer; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.05); transition:transform .08s, box-shadow .15s, background .15s, border-color .15s; overflow:hidden; }
+		button:hover{ background:rgba(0,0,0,.03); border-color:#dcdfe3; box-shadow:0 2px 8px rgba(0,0,0,.08); transform:translateY(-1px) }
+		button:active{ transform:translateY(0); box-shadow:0 1px 3px rgba(0,0,0,.05) }
+		button.active{ outline:2px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent) }
+		button .ripple{ position:absolute; border-radius:50%; pointer-events:none; transform:scale(0); animation:ripple .6s ease-out forwards; background: color-mix(in srgb, var(--accent) 35%, transparent) }
+		@keyframes ripple{ to{ transform:scale(12); opacity:0 } }
+		.bar{ position:relative; height:12px; background:var(--bar-bg); border-radius:999px; border:1px solid var(--bar-border); box-shadow: inset 0 1px 2px rgba(0,0,0,.03); overflow:hidden; width:170px }
+		.fill{ height:100%; background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%); box-shadow:0 0 6px color-mix(in srgb, var(--accent) 40%, transparent); width:0; transition:width .3s }
+		.label{ width:120px; color:var(--text); font-size:13px }
+		#issues{ margin-top:6px }
+		#issues h4{ margin:8px 0 4px; font-size:13px; color:var(--text) }
+		#issues ul{ margin:0 0 6px 16px; padding:0 }
+		#issues li{ margin:3px 0; color:var(--text); list-style:disc }
+		.row:hover .label{ color:var(--text) }
+		@keyframes pulseGlow{ 0%{ box-shadow:var(--shadow) } 50%{ box-shadow:0 10px 24px rgba(149,213,178,.25) } 100%{ box-shadow:var(--shadow) } }
+		.pulse{ animation:pulseGlow 2.6s ease-in-out infinite }
+		@keyframes hueShift{ 0%{ filter:hue-rotate(0deg) saturate(1) } 100%{ filter:hue-rotate(18deg) saturate(1.1) } }
+		@keyframes glow{ 0%{ opacity:.30 } 50%{ opacity:.55 } 100%{ opacity:.30 } }
+		.badges{ display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 }
+		.badge{ padding:4px 8px; border-radius:999px; border:1px solid var(--border); background: color-mix(in srgb, var(--accent) 10%, transparent); font-size:12px }
+	</style>
+</head>
+<body>
+	<div class="card pulse">
+		<h3>
+			<span>Insta Audit</span>
+			<span class="controls">
+				<button id="themeToggle" title="Toggle theme">Theme</button>
+				<span id="statusDot" class="status-dot" title="Status"></span>
+			</span>
+		</h3>
+		<div class="row">
+			<button id="run" class="active">Analyze All</button>
+			<button id="exportJson">Export JSON</button>
+			<button id="exportCsv">Export CSV</button>
+			<button id="shareLink">Copy Share Link</button>
+		</div>
+		<div class="row">
+			<button id="btnSecurity">Security</button>
+			<button id="btnPerformance">Performance</button>
+			<button id="btnSEO">SEO</button>
+			<button id="btnA11y">Accessibility</button>
+		</div>
+		<div class="badges" id="badges"></div>
+		<div class="row">
+			<span class="label">Security</span>
+			<div class="bar"><div id="secFill" class="fill"></div></div>
+			<span id="secVal" class="small"></span>
+		</div>
+		<div class="row">
+			<span class="label">Performance</span>
+			<div class="bar"><div id="perfFill" class="fill"></div></div>
+			<span id="perfVal" class="small"></span>
+		</div>
+		<div class="row">
+			<span class="label">SEO</span>
+			<div class="bar"><div id="seoFill" class="fill"></div></div>
+			<span id="seoVal" class="small"></span>
+		</div>
+		<div id="issues"></div>
+	</div>
+	<script src="popup.js"></script>
+</body>
+</html>
